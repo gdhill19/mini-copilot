@@ -1,1 +1,4 @@
 data/repos/
+__pycache__/
+*.pyc
+*.pkl
