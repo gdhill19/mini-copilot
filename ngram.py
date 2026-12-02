@@ -25,7 +25,8 @@ class NGramModel:
 
     def probability(self, history, word, n):
         # Laplace smoothing: (count + 1) / (total + vocab size)
-        context = tuple(history[len(history) - (n - 1):])
+        size = min(n - 1, len(history))   # can't use more words than we have
+        context = tuple(history[len(history) - size:])
         seen = self.counts.get(context, Counter())
         return (seen[word] + 1) / (sum(seen.values()) + len(self.vocab))
 
@@ -41,7 +42,7 @@ class NGramModel:
         suggestions = []
 
         # backoff: try the last n-1 words, then fewer, down to 0
-        for size in range(n - 1, -1, -1):
+        for size in range(min(n - 1, len(known_history)), -1, -1):
             context = tuple(known_history[len(known_history) - size:])
             if context not in self.counts:
                 continue
