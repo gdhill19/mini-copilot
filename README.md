@@ -1,0 +1,91 @@
+# Mini-Copilot: Next-Word Prediction for Python Code
+
+Mini-Copilot predicts the next word while you write Python code, like a very simple version of GitHub Copilot's autocomplete. It compares three kinds of models:
+
+- **Word n-gram models** (n = 1 to 10), which predict the next token (keyword, name, symbol)
+- **Letter n-gram models** (n = 1 to 10), which predict one character at a time and build up a word
+- **An AST model**, which takes the word model's top guesses and keeps only the ones that are valid Python syntax
+
+The report is in ['report.pdf'].
+
+## Dataset
+
+10 open-source Python projects from GitHub. Each project's URL is found in sources.md.
+
+- Files with syntax errors or fewer than 10 lines were removed.
+- The remaining files were split **by file** into 70% training (1,549 files) and 30% testing, using `random.seed(42)`.
+- The downloaded projects are not included in this repo because of their size. The file lists for the split are in `data/splits/`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `prep.py` | Cleans the downloaded projects and makes the 70/30 split |
+| `preprocess.py` | Turns code into word tokens; replaces rare words with `<UNK>` |
+| `ngram.py` | The n-gram model: counting, Laplace smoothing, backoff and top-5 prediction |
+| `train.py` | Trains the word and letter models and saves them as `.pkl` files |
+| `test_model.py` | Quick demo of predictions on example code |
+| `evaluate.py` | Tests the word and letter models on 2,000 test points |
+| `syntax_check.py` | Checks whether a suggestion is valid Python syntax |
+| `evaluate_ast.py` | Tests the AST model against the word model |
+| `results/` | Result tables (`.csv`) and graphs (`.png`) |
+
+## How to run
+
+**Requirements:** Python 3.10 or newer, and git.
+
+1. Install the libraries:
+   ```
+   python -m pip install rapidfuzz pandas matplotlib
+   ```
+2. Download the projects listed in `SOURCES.md` into `data/repos/`, for example:
+   ```
+   cd data/repos
+   git clone --depth 1 https://github.com/psf/requests
+   ```
+3. Clean the data and make the split. This step can be skipped if you keep the provided `data/splits/` lists and clone the same project versions.
+   ```
+   python prep.py
+   ```
+4. Train the models. **This must run first**, because the trained models are not in the repo (they are over 100 MB):
+   ```
+   python train.py
+   ```
+5. Try the models:
+   ```
+   python test_model.py
+   ```
+6. Run the evaluations (takes a few minutes):
+   ```
+   python evaluate.py
+   python evaluate_ast.py
+   ```
+   The results are saved in `results/`.
+
+## Results
+
+Tested on 2,000 random spots in the test files, the same spots for every model.
+
+| Model | Best n | Top-1 accuracy | Top-5 accuracy | Normalized edit distance |
+|---|---|---|---|---|
+| Word n-gram | 6–10 | 55.3–56.7% | 75.1–75.4% | 0.40–0.41 |
+| Letter n-gram | 10 | 44.0% | 67.9% | 0.51 |
+| AST | | | | |
+
+- The word model improves quickly up to n = 3, then levels off from about n = 6 because long contexts are rare in a small dataset (data sparseness).
+- The letter model keeps improving up to n = 10 but stays behind the word model.
+- Full results for every n are in `results/results.csv` and `results/ast_results.csv`.
+
+## Methods for unseen words
+
+- Words seen fewer than 2 times in training are replaced with `<UNK>`, so the model learns how to handle new words.
+- **Backoff:** if a context was never seen, the model tries a shorter one.
+- **Laplace smoothing:** (count + 1) / (total + vocabulary size), so no word gets a probability of zero.
+
+## Known bugs and limitations
+
+- **Prediction ranks by counts, not smoothed probabilities.** `probability()` (Laplace smoothing) is implemented but not called by `predict()`, because adding 1 to every count does not change the ranking.
+- **The letter model learns from comments and docstrings**, so it sometimes predicts English words (for example, "of" after " o").
+- **New variable names can't be predicted exactly**, because the model only suggests words it saw in training. Edit distance gives partial credit.
+- **Strings are replaced with `<STR>`**, so the model never suggests actual string contents.
+- **Memory:** the letter model needs a lot of memory to train. If it runs out, train it on fewer files in `train.py`.
