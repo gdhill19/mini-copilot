@@ -30,6 +30,7 @@ The report is in ['report.pdf'].
 | `evaluate_ast.py` | Tests the AST model against the word model |
 | `results/` | Result tables (`.csv`) and graphs (`.png`) |
 | `test_project.py` | Unit tests for preprocessing, the n-gram model and the syntax checker |
+| `editor.py` | Simple text editor with live suggestions and a switch between the word, letter and AST models (`python editor.py`) |
 
 ## How to run
 
@@ -66,6 +67,14 @@ The report is in ['report.pdf'].
 7. Run the unit tests:
    python test_project.py -v
 
+8. Open the editor:
+   ```
+   python editor.py
+   ```
+   Type Python code in the box. The top 5 suggestions appear on the right.
+   - **Tab** inserts the highlighted suggestion
+   - **Ctrl + Up / Down** moves the highlight (or double-click a suggestion)
+   - Use the buttons on the right to switch between the word, letter and AST models
 ## Results
 
 Tested on 2,000 random spots in the test files, the same spots for every model.
@@ -93,3 +102,6 @@ Tested on 2,000 random spots in the test files, the same spots for every model.
 - **New variable names can't be predicted exactly**, because the model only suggests words it saw in training. Edit distance gives partial credit.
 - **Strings are replaced with `<STR>`**, so the model never suggests actual string contents.
 - **Memory:** the letter model needs a lot of memory to train. If it runs out, train it on fewer files in `train.py`.
+- **Editor:** the letter model takes a few seconds to load the first time it is selected.
+- **Editor:** suggestions only use the code before the cursor, not code after it.
+- **Editor:** the AST check can lag slightly on very long lines.
