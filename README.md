@@ -29,38 +29,42 @@ The report is in ['report.pdf'].
 | `syntax_check.py` | Checks whether a suggestion is valid Python syntax |
 | `evaluate_ast.py` | Tests the AST model against the word model |
 | `results/` | Result tables (`.csv`) and graphs (`.png`) |
+| `test_project.py` | Unit tests for preprocessing, the n-gram model and the syntax checker |
 
 ## How to run
 
 **Requirements:** Python 3.10 or newer, and git.
 
 1. Install the libraries:
-   ```
+
    python -m pip install rapidfuzz pandas matplotlib
-   ```
+
 2. Download the projects listed in `SOURCES.md` into `data/repos/`, for example:
-   ```
+
    cd data/repos
    git clone --depth 1 https://github.com/psf/requests
-   ```
+
 3. Clean the data and make the split. This step can be skipped if you keep the provided `data/splits/` lists and clone the same project versions.
-   ```
+
    python prep.py
-   ```
+
 4. Train the models. **This must run first**, because the trained models are not in the repo (they are over 100 MB):
-   ```
+
    python train.py
-   ```
+
 5. Try the models:
-   ```
+
    python test_model.py
-   ```
+
 6. Run the evaluations (takes a few minutes):
-   ```
+
    python evaluate.py
    python evaluate_ast.py
-   ```
+
    The results are saved in `results/`.
+
+7. Run the unit tests:
+   python test_project.py -v
 
 ## Results
 
