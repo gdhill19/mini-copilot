@@ -83,11 +83,14 @@ Tested on 2,000 random spots in the test files, the same spots for every model.
 |---|---|---|---|---|
 | Word n-gram | 6–10 | 55.3–56.7% | 75.1–75.4% | 0.40–0.41 |
 | Letter n-gram | 10 | 44.0% | 67.9% | 0.51 |
-| AST | | | | |
+| AST (word n-gram + syntax filter) | 6 | 55.7% | 75.2% | 0.41 |
 
 - The word model improves quickly up to n = 3, then levels off from about n = 6 because long contexts are rare in a small dataset (data sparseness).
 - The letter model keeps improving up to n = 10 but stays behind the word model.
 - Full results for every n are in `results/results.csv` and `results/ast_results.csv`.
+- The AST model keeps only suggestions that are valid Python syntax. It is more accurate than the word model at every n, with the biggest gains at low n (top-1 at n = 1: 10.2% → 17.8%).
+- Its first guess is valid syntax 98.75% of the time, compared with about 95% for the word model.
+- **Best model: AST with n = 6.** Accuracy is about the same as the word model at n = 6, but its suggestions are more often valid code.
 
 ## Methods for unseen words
 
