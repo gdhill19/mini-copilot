@@ -6,7 +6,20 @@ Mini-Copilot predicts the next word while you write Python code, like a very sim
 - **Letter n-gram models** (n = 1 to 10), which predict one character at a time and build up a word
 - **An AST model**, which takes the word model's top guesses and keeps only the ones that are valid Python syntax
 
-The report is in ['report.pdf'].
+## Project status
+
+| Planned feature (from the weekly plan) | Status | Files |
+|---|---|---|
+| Dataset of 10+ projects, 70/30 split | Done | `prep.py`, `SOURCES.md`, `data/splits/` |
+| Letter and word n-grams, n = 1–10, with smoothing | Done | `preprocess.py`, `ngram.py`, `train.py` |
+| Evaluation: accuracy and edit distance | Done | `evaluate.py`, `results/results.csv` |
+| AST model with error-tolerant syntax check | Done | `syntax_check.py`, `evaluate_ast.py`, `results/ast_results.csv` |
+| Model in a text editor, swap in a second model | Done (changed) | `editor.py` |
+| Unit tests | Done | `test_project.py` |
+
+**Changes from the plan:**
+- The plan was a Sublime Text plugin. I built a simple tkinter editor instead, because a plugin runs on Sublime's own Python and can't easily load the large models.
+- The plan mentioned the `parso` library. The syntax check uses Python's built-in `ast` instead, filling in missing tokens (closing brackets, `: pass`) before parsing.
 
 ## Dataset
 
@@ -49,7 +62,7 @@ The report is in ['report.pdf'].
 
    python prep.py
 
-4. Train the models. **This must run first**, because the trained models are not in the repo (they are over 100 MB):
+4. Train the models. **This must run first**, because the trained models are not in the repo:
 
    python train.py
 
@@ -75,6 +88,7 @@ The report is in ['report.pdf'].
    - **Tab** inserts the highlighted suggestion
    - **Ctrl + Up / Down** moves the highlight (or double-click a suggestion)
    - Use the buttons on the right to switch between the word, letter and AST models
+
 ## Results
 
 Tested on 2,000 random spots in the test files, the same spots for every model.
@@ -91,6 +105,16 @@ Tested on 2,000 random spots in the test files, the same spots for every model.
 - The AST model keeps only suggestions that are valid Python syntax. It is more accurate than the word model at every n, with the biggest gains at low n (top-1 at n = 1: 10.2% → 17.8%).
 - Its first guess is valid syntax 98.75% of the time, compared with about 95% for the word model.
 - **Best model: AST with n = 6.** Accuracy is about the same as the word model at n = 6, but its suggestions are more often valid code.
+
+## Testing
+
+**Test data:** the 30% test split, listed in `data/splits/test.txt` (files from the projects in `SOURCES.md`). The models never saw these files during training.
+
+| Test | What it checks | Pass criteria | Result |
+|---|---|---|---|
+| Unit tests (`test_project.py`) | Tokenizing, `<UNK>`, n-gram prediction, backoff, Laplace smoothing, syntax checker | All tests pass | 17/17 passed |
+| Model evaluation (`evaluate.py`, `evaluate_ast.py`) | Top-1 and top-5 accuracy, edit distance, syntax validity, speed | Measured on 2,000 random test points (`random.seed(42)`), same points for every model | `results/*.csv` and graphs |
+| Editor (manual) | Suggestions appear while typing; Tab inserts; switching models works | Tried with all three models |fit project needs|
 
 ## Methods for unseen words
 
